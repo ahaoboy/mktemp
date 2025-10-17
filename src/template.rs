@@ -24,13 +24,11 @@ impl Template {
                 } else {
                     current_x_count += 1;
                 }
-            } else {
-                if current_x_count > 0 {
-                    max_x_start = current_x_start;
-                    max_x_count = current_x_count;
-                    current_x_start = None;
-                    current_x_count = 0;
-                }
+            } else if current_x_count > 0 {
+                max_x_start = current_x_start;
+                max_x_count = current_x_count;
+                current_x_start = None;
+                current_x_count = 0;
             }
         }
 

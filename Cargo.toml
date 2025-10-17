@@ -2,6 +2,13 @@
 name = "mktemp"
 version = "0.1.0"
 edition = "2024"
+license = "MIT"
+description = "mktemp"
+repository = "https://github.com/ahaoboy/mktemp"
+homepage = "https://github.com/ahaoboy/mktemp"
+authors = ["ahaoboy"]
+include = ["/src", "/Cargo.toml", "/README.md"]
+
 
 [dependencies]
 clap = { version = "4", features = ["derive"] }
@@ -9,3 +16,17 @@ rand = "0.9"
 
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"
+
+
+[profile.release]
+debug = false
+lto = true
+strip = true
+opt-level = 3
+codegen-units = 1
+
+[profile.bloaty]
+debug = true
+lto = false
+strip = false
+inherits = 'release'

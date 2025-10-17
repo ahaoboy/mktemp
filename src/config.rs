@@ -12,6 +12,22 @@ pub struct Config {
     pub suffix: String,
 }
 
+fn get_default_tmpdir() -> String {
+    // Try TMPDIR first, then TEMP, then TMP, then platform-specific default
+    env::var("TMPDIR")
+        .or_else(|_| env::var("TEMP"))
+        .or_else(|_| env::var("TMP"))
+        .unwrap_or_else(|_| {
+            if cfg!(windows) {
+                env::var("USERPROFILE")
+                    .map(|p| format!("{}\\AppData\\Local\\Temp", p))
+                    .unwrap_or_else(|_| "C:\\Windows\\Temp".to_string())
+            } else {
+                "/tmp".to_string()
+            }
+        })
+}
+
 pub fn build_config(args: CliArgs) -> Result<Config, MktempError> {
     let suffix = args.suffix.unwrap_or_default();
 
@@ -26,18 +42,14 @@ pub fn build_config(args: CliArgs) -> Result<Config, MktempError> {
     let is_traditional = args.traditional;
 
     // Determine template
-    let template = args
-        .template
-        .unwrap_or_else(|| "tmp.XXXXXXXXXX".to_string());
+    let template = args.template.unwrap_or_else(|| "tmp.XXXXXXXXXX".to_string());
 
     // Determine base directory and final template
     let (base_dir, final_template) = if let Some(tmpdir) = args.tmpdir {
         // --tmpdir option used
         let dir = if tmpdir.is_empty() {
-            // --tmpdir without value, use $TMPDIR or /tmp
-            env::var("TMPDIR")
-                .unwrap_or_else(|_| "/tmp".to_string())
-                .into()
+            // --tmpdir without value, use $TMPDIR or platform default
+            get_default_tmpdir().into()
         } else {
             // --tmpdir with value
             PathBuf::from(tmpdir)
@@ -58,10 +70,8 @@ pub fn build_config(args: CliArgs) -> Result<Config, MktempError> {
 
         (dir, final_tmpl)
     } else if is_traditional {
-        // -t option: use $TMPDIR or /tmp
-        let dir = env::var("TMPDIR")
-            .unwrap_or_else(|_| "/tmp".to_string())
-            .into();
+        // -t option: use $TMPDIR or platform default
+        let dir = get_default_tmpdir().into();
 
         // Extract filename from template if it has path components
         let final_tmpl = Path::new(&template)
@@ -72,9 +82,7 @@ pub fn build_config(args: CliArgs) -> Result<Config, MktempError> {
         (dir, final_tmpl)
     } else if !has_template {
         // No template and no tmpdir, implicit --tmpdir behavior
-        let dir = env::var("TMPDIR")
-            .unwrap_or_else(|_| "/tmp".to_string())
-            .into();
+        let dir = get_default_tmpdir().into();
         (dir, template)
     } else {
         // Template provided without --tmpdir or -t
@@ -95,9 +103,7 @@ pub fn build_config(args: CliArgs) -> Result<Config, MktempError> {
                     "invalid template path".to_string(),
                 ));
             }
-        } else if template_path.parent().is_some()
-            && template_path.parent().unwrap() != Path::new("")
-        {
+        } else if template_path.parent().is_some() && template_path.parent().unwrap() != Path::new("") {
             // Relative template with directory components
             if let Some(parent) = template_path.parent() {
                 if let Some(filename) = template_path.file_name() {
@@ -109,9 +115,7 @@ pub fn build_config(args: CliArgs) -> Result<Config, MktempError> {
                     ));
                 }
             } else {
-                let dir = env::var("TMPDIR")
-                    .unwrap_or_else(|_| "/tmp".to_string())
-                    .into();
+                let dir = get_default_tmpdir().into();
                 (dir, template)
             }
         } else {
