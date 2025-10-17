@@ -1,3 +1,4 @@
+```bash
 Usage: mktemp [OPTION]... [TEMPLATE]
 Create a temporary file or directory, safely, and print its name.
 TEMPLATE must contain at least 3 consecutive 'X's in last component.
@@ -23,3 +24,4 @@ Files are created u+rw, and directories u+rwx, minus umask restrictions.
 GNU coreutils online help: <https://www.gnu.org/software/coreutils/>
 Full documentation <https://www.gnu.org/software/coreutils/mktemp>
 or available locally via: info '(coreutils) mktemp invocation'
+```

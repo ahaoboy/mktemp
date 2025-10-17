@@ -42,7 +42,9 @@ pub fn build_config(args: CliArgs) -> Result<Config, MktempError> {
     let is_traditional = args.traditional;
 
     // Determine template
-    let template = args.template.unwrap_or_else(|| "tmp.XXXXXXXXXX".to_string());
+    let template = args
+        .template
+        .unwrap_or_else(|| "tmp.XXXXXXXXXX".to_string());
 
     // Determine base directory and final template
     let (base_dir, final_template) = if let Some(tmpdir) = args.tmpdir {
@@ -103,7 +105,9 @@ pub fn build_config(args: CliArgs) -> Result<Config, MktempError> {
                     "invalid template path".to_string(),
                 ));
             }
-        } else if template_path.parent().is_some() && template_path.parent().unwrap() != Path::new("") {
+        } else if template_path.parent().is_some()
+            && template_path.parent().unwrap() != Path::new("")
+        {
             // Relative template with directory components
             if let Some(parent) = template_path.parent() {
                 if let Some(filename) = template_path.file_name() {
